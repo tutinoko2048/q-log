@@ -87,7 +87,20 @@ LeviLaminaのログ:
 
 ## 試す
 
-`test/resource_packs/q_log_test` に、上の3行をプレイヤーの `pre_animation` に足したリソースパックがあります（バニラ1.26.51の `player.entity.json` に3行を足したものです）。`<instance>/mods/q-log/resource_packs/` にフォルダごと置くと自動で読み込まれ、タイトル画面のプレイヤーモデルでも式が実行されるので、ワールドに入らなくてもログが流れます。
+`test/resource_packs/q_log_test` に、テスト用のリソースパックがあります。バニラ1.26.51の `player.entity.json` の `pre_animation` に、次の3行を足したものです。
+
+```
+variable.q_log_test = query.log(query.is_sneaking);
+q.log('hello from q.log');
+q.debug_output(math.floor(query.life_time));
+```
+
+置き場所は2通りあります。
+
+- `<instance>/mods/q-log/resource_packs/` に置くと自動で読み込まれます。タイトル画面のプレイヤーモデルでも式が実行されるので、ワールドに入らなくてもログが流れます。
+- `development_resource_packs` に置いたときは、グローバルリソースかワールドのリソースパックで有効にしてください。
+
+毎フレーム3行出るので、`onlyOnChange` を `true` にすると、スニークしたときと1秒ごとにだけ出るようになります。
 
 `selfTest` を `true` にすると、起動時に `q.log(1 + 2)` などをゲームのMolangで実行して結果を出します。
 
