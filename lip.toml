@@ -1,0 +1,21 @@
+format = 4
+id = "github.com/tutinoko2048/q-log"
+version = "0.1.0"
+
+[info]
+name = "q-log"
+description = "Makes Molang's query.log (q.log) and query.debug_output actually log (LeviLamina Client)"
+tags = []
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+
+[variants."".deps]
+# LeviLamina 26.51.x was released with tooth.json, where the client build is the "client" variant.
+"github.com/LiteLDev/LeviLamina#client" = ">=26.51.9 <26.52.0"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/q-log-client-windows-x64.zip"]
+place = [{ src = "q-log/", dest = "mods/q-log/" }]

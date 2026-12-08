@@ -1,0 +1,29 @@
+{
+  "modules": [
+    {
+      "uuid": "e6d7edaf-f9d7-48b9-a0ec-a21912a87f9b",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "type": "resources"
+    }
+  ],
+  "format_version": 2,
+  "header": {
+    "uuid": "ef4af619-79db-4512-b2e7-a5258c10ef80",
+    "name": "q-log test",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ],
+    "description": "Adds q.log calls to the player's pre_animation (test pack for the q-log mod)"
+  }
+}
