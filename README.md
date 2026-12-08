@@ -4,6 +4,24 @@ A [LeviLamina](https://github.com/LiteLDev/LeviLamina) client mod for Minecraft 
 
 Molangの `q.log` は製品版のゲームでは何も出力しません。これをログに出るようにするLeviLamina Client用modです。
 
+## `q.log` と `q.debug_output` について
+
+どちらも公式のMolangドキュメントには載っていないクエリです。以下は、1.26.51のクライアントに登録されている内容と、実際に動かした結果です。
+
+| | `query.log` | `query.debug_output` |
+| --- | --- | --- |
+| ゲーム内の説明文 | debug log a value to the content log | debug log a value to the output debug window for builds that have one |
+| 引数 | 1個（必須） | 1個（必須） |
+| 戻り値 | 数値 | 数値 |
+
+- 引数を評価し、その値をそのまま返します。式の値を変えないので、`variable.x = q.log(...)` のように既存の式の途中に挟めます。`q.log(...);` と単独の文にしても使えます。
+- 説明文のとおり、本来の出力先は `query.log` がコンテンツログ、`query.debug_output` がデバッガの出力ウィンドウです。製品版ではどちらもログを出す部分が無く、値を返すだけの同じ関数になっています。
+- 引数には数値以外も渡せますが、戻り値は数値として扱われます。文字列を渡すと、戻り値は文字列のハッシュを数値として読んだ意味のない値になります（`q.log('Hello World')` は `-1.1677756e+09` を返しました）。文字列は単独の文で使ってください。
+- 引数が定数だけの式は、パース時に計算済みの値になります（`q.log(1 + 2)` の引数は `3`）。`q.log` の呼び出し自体は残り、式が評価されるたびに実行されます。
+- 式が評価されるたびに1回出力されます。アニメーションやレンダーコントローラーの式なら毎フレームです。
+
+このmodを入れると、`query.debug_output` も `query.log` と同じ出力先（LeviLaminaのログとコンテンツログ）に出ます。
+
 ## 仕組み
 
 製品版では、`query.log` と `query.debug_output` に登録されている関数は同じスタブで、引数を評価してその値を返すだけです（ログを出す部分がビルド時に取り除かれています）。このmodは次のようにしてスタブを差し替えます。
