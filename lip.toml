@@ -1,11 +1,11 @@
 format = 4
 id = "github.com/tutinoko2048/q-log"
-version = "0.1.0"
+version = "0.1.1"
 
 [info]
 name = "q-log"
 description = "Makes Molang's query.log (q.log) and query.debug_output actually log (LeviLamina Client)"
-tags = []
+tags = ["debug"]
 
 [[variants.""]]
 side = "client"
