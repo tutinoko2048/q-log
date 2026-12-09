@@ -4,6 +4,8 @@ A [LeviLamina](https://github.com/LiteLDev/LeviLamina) client mod for Minecraft 
 
 Molangの `q.log` は製品版のゲームでは何も出力しません。これをログに出るようにするLeviLamina Client用modです。
 
+![q.logとq.debug_outputの出力がゲーム内のコンテンツログとLeviLaminaのコンソールに出ている様子](docs/screenshot.jpg)
+
 ## `q.log` と `q.debug_output` について
 
 どちらも公式のMolangドキュメントには載っていないクエリです。以下は、1.26.51のクライアントに登録されている内容と、実際に動かした結果です。
