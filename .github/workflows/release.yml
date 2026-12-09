@@ -1,12 +1,15 @@
 name: Release
 
-# Publish a GitHub release with a tag like v0.2.0; this builds it and attaches
+# Push a tag like v0.2.0; this builds it and publishes a GitHub release with
 #   q-log-client-windows-x64.zip  (q-log/q-log.dll + manifest.json, the layout lip.toml expects)
 #   q-log-client-windows-x64.pdb.zip  (symbols, only needed to read crash addresses)
+# The release notes are the message of the annotated tag:
+#   git tag -a v0.2.0 -m "- change one" -m "- change two" && git push origin v0.2.0
+# If a release for the tag exists already, the files are attached to it instead.
 on:
-  release:
-    types:
-      - published
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: write
@@ -35,7 +38,7 @@ jobs:
       - name: Mod version from the tag (v0.2.0 -> 0.2.0)
         shell: pwsh
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           "MOD_VERSION=$($env:TAG -replace '^v','')" >> $env:GITHUB_ENV
 
@@ -53,10 +56,19 @@ jobs:
           Compress-Archive -Path dist/q-log -DestinationPath q-log-client-windows-x64.zip
           Compress-Archive -Path bin/q-log/q-log.pdb -DestinationPath q-log-client-windows-x64.pdb.zip
 
-      - name: Upload to the release
+      - name: Publish the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
-          gh release upload "${{ github.event.release.tag_name }}" `
-            q-log-client-windows-x64.zip q-log-client-windows-x64.pdb.zip --clobber
+          $files = "q-log-client-windows-x64.zip", "q-log-client-windows-x64.pdb.zip"
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+            exit $LASTEXITCODE
+          }
+          # actions/checkout leaves the tag lightweight; fetch it again to read its message.
+          git fetch --force origin "refs/tags/$($env:TAG):refs/tags/$($env:TAG)"
+          git tag -l --format='%(contents)' $env:TAG | Out-File -Encoding utf8 notes.md
+          gh release create $env:TAG @files --verify-tag --title $env:TAG --notes-file notes.md
