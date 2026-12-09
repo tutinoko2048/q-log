@@ -5,7 +5,7 @@ version = "0.1.1"
 [info]
 name = "q-log"
 description = "Makes Molang's query.log (q.log) and query.debug_output actually log (LeviLamina Client)"
-tags = ["debug"]
+tags = ["utility", "debug"]
 
 [[variants.""]]
 side = "client"
