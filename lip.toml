@@ -1,6 +1,6 @@
 format = 4
 id = "github.com/tutinoko2048/q-log"
-version = "0.1.1"
+version = "0.2.0"
 
 [info]
 name = "q-log"
@@ -12,8 +12,9 @@ side = "client"
 platform = "win-x64"
 
 [variants."".deps]
-# LeviLamina 26.51.x was released with tooth.json, where the client build is the "client" variant.
-"github.com/LiteLDev/LeviLamina#client" = ">=26.51.9 <26.52.0"
+# From 26.60 LeviLamina has no "client" variant: its default variant has a client entry, picked by side.
+# Only the latest game version is supported; older ones use older releases (1.26.51: q-log 0.1.x).
+"github.com/LiteLDev/LeviLamina" = "26.60.*"
 
 [[variants."".assets]]
 type = "zip"

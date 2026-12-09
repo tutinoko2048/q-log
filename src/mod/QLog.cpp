@@ -67,6 +67,8 @@ std::atomic_bool gActive{false};
 
 // The game keeps its ContentLog in a ServiceLocator that has no symbol, so the instance is
 // taken from the constructor instead (there is exactly one, built once during startup).
+// Since 1.26.60 the constructor has no symbol either; it is found by its code (see
+// ContentLogCtorHook).
 std::atomic<ContentLog*> gContentLog{nullptr};
 std::atomic_uint         gCallCount{0};
 
@@ -188,7 +190,7 @@ bool admit(void const* site, std::string const& text) {
 // ContentLog::ScopeHandler::getScope has no symbol, so it is found by its code. (Going through
 // ContentLog::_writeToLog, its caller, does not work: the address LeviLamina gives for a game
 // function is a thunk, not the function's code.) The signature is the part right after the
-// prologue, 0x1d bytes into the function; it is unique in 1.26.51:
+// prologue, 0x1d bytes into the function; it is unique in 1.26.51 and 1.26.60:
 //     mov  rsi, rdx                    ; the std::string to return
 //     add  rcx, 0x10                   ; ScopeHandler::mThreadSpecificData
 //     call InstancedThreadLocal::get
@@ -412,7 +414,20 @@ LL_STATIC_HOOK(
     );
 }
 
-LL_TYPE_INSTANCE_HOOK(ContentLogCtorHook, HookPriority::Normal, ContentLog, &ContentLog::$ctor, void*) {
+// ContentLog::ContentLog(). The signature is its start, up to `mEnabled = false`: the vftable
+// store, the make_shared of the base's control block and the field initialisation. Unique and
+// unchanged in 1.26.51 and 1.26.60.
+using namespace ll::literals::memory_literals;
+LL_TYPE_INSTANCE_HOOK(
+    ContentLogCtorHook,
+    HookPriority::Normal,
+    ContentLog,
+    "55 56 57 48 83 EC 50 48 8D 6C 24 50 48 C7 45 F8 FE FF FF FF 48 89 CF 48 8D 05 ? ? ? ? 48 89 01 "
+    "48 8B 0D ? ? ? ? 48 8B 01 48 8B 40 08 BA 18 00 00 00 FF 15 ? ? ? ? 48 85 C0 0F 84 ? ? ? ? "
+    "48 B9 01 00 00 00 01 00 00 00 48 89 48 08 48 8D 0D ? ? ? ? 48 89 08 48 89 C1 48 83 C1 10 "
+    "C6 40 10 01 48 89 4F 08 48 89 47 10 48 8D 05 ? ? ? ? 48 89 07 C6 47 18 00"_sig,
+    void*
+) {
     void* result = origin();
     gContentLog  = this;
     return result;
@@ -481,6 +496,7 @@ void selfTest() {
                 isConstant ? fmt::format("{} (folded to a constant)", constant) : describe(value),
                 gCallCount.load() - before
             );
+            logger().flush(); // so a test that hangs or crashes shows which one it was
         } catch (std::exception const& e) {
             logger().error("Self test \"{}\" failed: {}", expression, e.what());
         } catch (...) {
@@ -510,7 +526,9 @@ bool QLog::load() {
     // and walking it crashes. The table is looked at in enable(), once the game is up.
     RegisterQueryFunctionHook::hook();
     ParseHook::hook();
-    ContentLogCtorHook::hook();
+    if (ContentLogCtorHook::hook() != 0) {
+        getSelf().getLogger().warn("ContentLog constructor not found: q.log will not reach the content log");
+    }
     return true;
 }
 
